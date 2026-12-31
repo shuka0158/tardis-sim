@@ -331,8 +331,19 @@ export class AudioEngine {
   }
 
   // Inharmonic bell partials: the ship's alarm bell.
+  // Uses sample if available, otherwise synthesizes.
   bell(strike = 1) {
     if (!this.enabled) return;
+    const buf = this.sampleBufs && this.sampleBufs['cloister bell SunoAI'];
+    if (buf) {
+      const t = this.t, ctx = this.ctx;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = strike * 0.6;
+      src.connect(g).connect(this.dry);
+      src.start(t);
+      return;
+    }
+    // fallback: synthesized bell
     const t = this.t, ctx = this.ctx;
     const base = 98;
     const partials = [[0.5, 0.5], [1, 1], [1.183, 0.6], [1.506, 0.45], [2, 0.4], [2.514, 0.25], [2.662, 0.2], [3.011, 0.15], [4.166, 0.09]];
@@ -345,6 +356,47 @@ export class AudioEngine {
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
       o.connect(g).connect(bus); o.start(t); o.stop(t + decay + 0.1);
+    }
+  }
+
+  // Sonic screwdriver sample sound
+  screwdriver() {
+    if (!this.enabled) return;
+    const buf = this.sampleBufs && this.sampleBufs['screwdriver SunoAI'];
+    if (buf) {
+      const t = this.t, ctx = this.ctx;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = 0.5;
+      src.connect(g).connect(this.dry);
+      src.start(t);
+    }
+  }
+
+  // Rotor hum sample sound
+  rotorHum(duration = 1.5) {
+    if (!this.enabled) return;
+    const buf = this.sampleBufs && this.sampleBufs['rotor hum SunoAI'];
+    if (buf) {
+      const t = this.t, ctx = this.ctx;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = 0.4;
+      src.connect(g).connect(this.dry);
+      src.start(t);
+      src.stop(t + duration);
+    }
+  }
+
+  // Vortex sample sound
+  vortexSound(duration = 2) {
+    if (!this.enabled) return;
+    const buf = this.sampleBufs && this.sampleBufs['vortex SunoAI'];
+    if (buf) {
+      const t = this.t, ctx = this.ctx;
+      const src = ctx.createBufferSource(); src.buffer = buf;
+      const g = ctx.createGain(); g.gain.value = 0.3;
+      src.connect(g).connect(this.dry);
+      src.start(t);
+      src.stop(t + duration);
     }
   }
 
@@ -416,6 +468,13 @@ export class AudioEngine {
     for (const kind of ['demat', 'mat']) {
       fetch(`sounds/${kind}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => ab && this.ctx.decodeAudioData(ab))
         .then((buf) => { if (buf) { this.userTravel[kind] = buf; console.info(`using sounds/${kind}.mp3`); } }).catch(() => {});
+    }
+    // load SunoAI sample sounds
+    this.sampleBufs = {};
+    const samples = ['cloister bell SunoAI', 'rotor hum SunoAI', 'screwdriver SunoAI', 'vortex SunoAI'];
+    for (const name of samples) {
+      fetch(`sounds/${name}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).then((ab) => ab && this.ctx.decodeAudioData(ab))
+        .then((buf) => { if (buf) { this.sampleBufs[name] = buf; console.info(`loaded sounds/${name}.mp3`); } }).catch(() => {});
     }
   }
 

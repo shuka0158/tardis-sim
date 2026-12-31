@@ -589,7 +589,7 @@ export class HoldPlate extends Control {
     this.pick(plate); this.pick(frame);
   }
   label() { return this.holding ? `LINKING ${Math.min(100, Math.round((this.held / this.required) * 100))}%` : 'PLACE HAND'; }
-  grab() { this.holding = true; this.held = 0; audio.telepathic(true); this.emit('start'); }
+  grab() { this.holding = true; this.held = 0; audio.telepathic(true); audio.screwdriver(); this.emit('start'); }
   release() { if (!this.holding) return; this.holding = false; audio.telepathic(false); this.emit('end', this.held); }
   update(dt) {
     if (this.holding) {

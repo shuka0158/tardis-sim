@@ -246,6 +246,7 @@ export class Game {
       f.dest = { ...this.s.target };
       this.event = null; this.nextEventIn = 6 + Math.random() * 4;
       audio.travel('demat', DEMAT_TIME);
+      audio.vortexSound(DEMAT_TIME);
       this.msg(`Dematerialising… bound for ${this.targetPreview}, ${formatYear(this.s.target.year)}`, 'good', 5);
       this.s.trips++;
       return;
@@ -297,6 +298,7 @@ export class Game {
     this.ext.setVortex(true);
     f.matTime = audio.travelLength('mat', MAT_TIME);
     audio.travel('mat', f.matTime);
+    audio.vortexSound(f.matTime);
   }
 
   _finishMat() {
@@ -462,6 +464,7 @@ export class Game {
         if (f.t >= DEMAT_TIME) {
           f.state = 'vortex'; f.t = 0;
           this.ext.setVortex(true);
+          audio.rotorHum(f.duration);
           this.msg('In the vortex. Watch the scanner for alerts.', 'info', 5);
         }
         break;
