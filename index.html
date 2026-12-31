@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>TARDIS Console Simulator</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="view"></canvas>
+
+  <div id="hud">
+    <div id="location"></div>
+    <div id="checklist"></div>
+    <div id="messages"></div>
+    <div id="tooltip"></div>
+    <div id="keys">H manual · J checklist · C crouch · drag empty space to look · scroll on a control to fine-tune</div>
+  </div>
+
+  <div id="logbook" class="hidden">
+    <div class="sheet">
+      <button class="close" data-close aria-label="Close">×</button>
+      <h1>Flight Log</h1>
+      <p class="sub">Every landing this ship has made, newest first.</p>
+      <ol id="logList"></ol>
+    </div>
+  </div>
+  <div id="help" class="hidden">
+    <div class="sheet">
+      <button class="close" data-close>×</button>
+      <h1>Flight Manual</h1>
+      <div class="cols">
+        <section>
+          <h2>Moving around</h2>
+          <ul>
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows: walk · <kbd>Shift</kbd>: hurry</li>
+            <li>Drag on empty space (or right-drag anywhere) to look around · <kbd>Q</kbd>/<kbd>E</kbd> turn</li>
+            <li>Mouse wheel on empty space: zoom · <kbd>C</kbd>: crouch for a closer look</li>
+            <li>Double-click a spot to turn toward it</li>
+            <li><b>The rest of the ship</b>: walk up to the <b>INTERIOR</b> door at the back of the console room and it slides open. The corridors rearrange themselves after every trip, and the glowing floor arrows always point back to the console room.</li>
+            <li><b>Rooms</b>: <i>Engine room</i>: turn the three valves into the green and hold the repair lever to fix the hull. <i>Library</i>: read the flight log on the lectern, spin the globe. <i>Observatory</i>: the dome shows the real sky outside; click a world on the orrery to set course. <i>Wardrobe</i>: click a hat to put it on the stand by the doors. <i>Pool</i>: there is a duck.</li>
+            <li><b>Alarms</b> follow you: if something goes wrong in flight while you're away from the console, the corridors flash red and you get extra time to run back.</li>
+            <li><b>Go outside</b>: once landed on solid ground, open the doors and walk through them. Turn round to see the ship from outside, and walk back in the same way.</li>
+          </ul>
+          <h2>Operating the console</h2>
+          <ul>
+            <li><b>Levers</b>: grab the handle and drag it along its slot</li>
+            <li><b>Dials &amp; knobs</b>: grab and drag up/right to turn clockwise, or circle around them · <b>Crank</b>: grab the wheel and wind it round</li>
+            <li><b>Switches</b>: click to flip, or drag them over</li>
+            <li><b>Buttons</b>: press and release · <b>Plunger</b>: drag down to pump</li>
+            <li><b>Red covers</b>: click to lift before you can flip the switch underneath</li>
+            <li>Mouse wheel over any control moves it one step</li>
+            <li>The scanner monitor swings round the column if you drag it</li>
+          </ul>
+        </section>
+        <section>
+          <h2>How to fly</h2>
+          <ol>
+            <li><b>Choose a destination.</b> On the <i>SCANNER</i> panel, use ▲▼ to browse the databank and press <b>SET</b>. Or turn the X/Y/Z dials (<i>NAVIGATION</i>), crank the time vector (<i>CHRONOMETRY</i>), type on the keypad (<i>number then X/Y/Z/T</i>), or hold your hand on the <b>telepathic plate</b>.</li>
+            <li><b>Close the doors</b>, stow the <b>artron collector</b>, release the <b>handbrake</b>.</li>
+            <li><b>Pull the DEMAT lever</b> toward you. Hold on.</li>
+            <li><b>In the vortex</b>, alerts show on the scanner. Fix them before the timer runs out: pump the <b>compensator</b>, match the <b>helmic regulator</b> to the drift band, raise the <b>shields</b>, engage <b>anti-gravitics</b>, or flip a tripped <b>stabiliser</b> back on.</li>
+            <li>At 100%, <b>push the DEMAT lever</b> away to materialise. Engage the <b>handbrake</b> for a soft landing.</li>
+            <li><b>Open the doors</b> and have a look outside.</li>
+          </ol>
+          <h2>Good to know</h2>
+          <ul>
+            <li>Each trip costs artron energy. Recharge it by landing and deploying the <b>collector</b>. At the <i>Temporal Rift</i> it recharges much faster.</li>
+            <li>Fewer stabilisers and a higher throttle mean a rougher, faster ride with more alerts.</li>
+            <li>Missed alerts damage the hull and push you off course.</li>
+            <li>Any coordinates lead somewhere. Earth looks different in every era.</li>
+            <li><b>Fast return</b> (under a red cover) takes you back to your last landing.</li>
+          </ul>
+        </section>
+      </div>
+      <div class="settings">
+        <h2>Graphics</h2>
+        <label><input type="checkbox" id="optShadows" checked> Shadows</label>
+        <label><input type="checkbox" id="optBloom" checked> Bloom</label>
+        <label>Quality <select id="optQuality">
+          <option value="auto">Auto: smoothest, lowers resolution when busy</option>
+          <option value="high" selected>High: sharp, adapts only a little</option>
+          <option value="ultra">Ultra: full screen resolution, finest shadows</option>
+        </select></label>
+        <button id="resetSave">Reset ship (clear save)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="start">
+    <div class="card">
+      <div class="glyph"></div>
+      <h1>TARDIS</h1>
+      <p class="sub">Console Room Simulator</p>
+      <div id="loadbar"><i></i></div>
+      <p id="loadtext">Building the console room…</p>
+      <button id="enter" disabled>Step inside</button>
+      <p class="fine">Headphones recommended · press <kbd>H</kbd> any time for the flight manual</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
